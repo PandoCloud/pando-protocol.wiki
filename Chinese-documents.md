@@ -33,10 +33,12 @@ MQTT协议的细节请参照[MQTT官方协议](xxxx)，我们仅需要关注MQTT
 硬件层负责将传感器的信息传递至接入层的接入设备，数据传递的方式有串口、SPI、USB、蓝牙等。
 
 ## 三、datapath
-* 上行: 硬件层将传感器产生的信息，以二进制协议规定的格式封装之后，传递给接入设备；
-        接入设备根据协议规定，将硬件层的数据包进行二次封装之后，再使用MQTT协议发送给云端服务器。
-* 下行: 云端服务器将命令等信息，封装之后，通过MQTT协议发送至接入设备；
-        接入设备将该数据包进行二次封装，发送给硬件层，硬件从收到的数据包中解析出参数及命令，然后执行相应的操作。
+* 上行:   
+硬件层将传感器产生的信息，以二进制协议规定的格式封装之后，传递给接入设备；  
+接入设备根据协议规定，将硬件层的数据包进行二次封装之后，再使用MQTT协议发送给云端服务器。
+* 下行:   
+云端服务器将命令等信息，封装之后，通过MQTT协议发送至接入设备；  
+接入设备将该数据包进行二次封装，发送给硬件层，硬件从收到的数据包中解析出参数及命令，然后执行相应的操作。
 
   简单的表示如下  
 硬件层  <-->  接入设备  <-->  云端服务器  
@@ -45,13 +47,13 @@ MQTT协议的细节请参照[MQTT官方协议](xxxx)，我们仅需要关注MQTT
 
 
   这里要指出一点，接入设备与硬件层的设备，可以分别是两个实体设备，也可以只有一个实体设备，接入设备和硬件层的软件都在该设备上运行。例如：  
-  * ESP8266作为接入设备，STM32作为硬件层设备，两者之间通过串口进行通信；
-  * ESP8266作为接入设备，同时自己又充当一个硬件层设备，通过GPIO控制外围接口(GPIO等)； 
+  * ESP8266作为接入设备，STM32作为硬件层设备，两者之间通过串口进行通信；  
+  * ESP8266作为接入设备，同时自己又充当一个硬件层设备，通过GPIO控制外围接口(GPIO等)；   
   * 选择3G模块作为接入internet的通道时，由于3G模块上无法运行自己的软件，只能通过AT指令进行通信。此时选择STM32作为硬件层设备，同时需要在上面运行接入设备的软件。  
 
 ## 四、 协议数据包结构
 
-### 1. 数据包图示
+### 1. 数据包图示  
 不论数据包在哪一层，承载信息的数据包均分为"包头(header)"和"载荷(Payload)"两部分。  
 *  接入设备-服务器之间的数据包，结构入下图所示  
 ----------    待插图 ----------  
@@ -67,11 +69,11 @@ MQTT协议的细节请参照[MQTT官方协议](xxxx)，我们仅需要关注MQTT
 * mqtt头部中与设备相关的字段  
   1. 使用device id(每个接入设备的唯一标识符，8字节长)的16进制转换成字符串作为mqtt connect的client id，用于告知服务器哪个设备上线了，并确定了接入设备与服务器之间唯一的tcp连接。  
 如device id为0x0000 0A01，则client id为“A01”，前面不补0   
-  2. 数据包使用数据包类型(事件、命令、数据)作为topic。
+  2. 数据包使用数据包类型(事件、命令、数据)作为topic。  
 在mqtt的topic采用"payload_type"表示，可取值“e”， “c”， “d”，不包含引号，分别表示event，command，data。  
 
 * 二进制协议各字段的详细说明  
-此处以C语言为例，详细说明各字段的意义。 
+此处以C语言为例，详细说明各字段的意义  
   1. 首先是服务器与接入设备间的header    
     ```    
         struct mqtt_bin_header
@@ -81,29 +83,29 @@ MQTT协议的细节请参照[MQTT官方协议](xxxx)，我们仅需要关注MQTT
             uint8_t  token[16];     /* token */
         };   
     ```
-    * token是通过算法计算出来的校验令牌，用于防范数据包伪造，长度为16字节
+    * token是通过算法计算出来的校验令牌，用于防范数据包伪造，长度为16字节  
     * flag用于一些特殊的业务，如文件传输，p2p，以及一些未来可能需要扩展的业务。  
 现在用到的场景是文件传输，当flag为1时，表示这个command携带了文件所在的uri，终端要下载此文件，并传输给子设备。  
-其余flag暂时保留
-
+其余flag暂时保留  
         | **业务**   | **FLAG** |
         | ---- | ---- |
         | 文件传输 | 1 |
-  2. 接入设备与硬件层设备之间的header
+  2. 接入设备与硬件层设备之间的header  
       
     现在的子设备与终端之间没有一套类似MQTT这种保证通信可靠性的协议。  
     因此在子设备通用框架设计完成前，仍然使用Pando早期的二进制数据结构，其中flags等字段未与mqtt_bin_header的统一长度，预计下个版本会进行统一。 
     * 二进制数据结构头部  
     ```
-        struct device_header
-        {
-            uint8_t  magic;         /* 开始标志 (0x34) */
-            uint8_t  crc;           /* 校验和 */
-            uint16_t payload_type;  /* 载荷类型 */
-            uint16_t payload_len;   /* 载荷长度 */
-            uint16_t flags;         /* 标志位,作用与mqtt header中的flag一致，长度会在下一版协议中更新 */
-            uint32_t frame_seq;     /* 帧序列 */
-        };
+    struct device_header
+    {
+        uint8_t  magic;         /* 开始标志 (0x34) */
+        uint8_t  crc;           /* 校验和 */
+        uint16_t payload_type;  /* 载荷类型 */
+        uint16_t payload_len;   /* 载荷长度 */
+        uint16_t flags;         /* 标志位,作用与mqtt header中的flag一致
+                                 ，长度会在下一版协议中更新 */
+        uint32_t frame_seq;     /* 帧序列 */
+    };
     ```
     * 子设备编号(subdevice_id)的控制  
 一个终端会有多个子设备，且具有动态扩展更多子设备的能力。对于那些动态加入的子设备，是无法知道自身的id的。子设备也没有必要知道自身的id  
@@ -113,36 +115,36 @@ MQTT协议的细节请参照[MQTT官方协议](xxxx)，我们仅需要关注MQTT
 服务器、接入设备、硬件层设备，这三个层次间通信的payload没有区别，使用了统一的格式。  
 目的是为了减少接入设备的开销，因为接入设备作用是为了转发硬件层的数据，而不牵涉具体业务逻辑。
     ```
-            struct pando_command
-            {
-                uint16_t sub_device_id   /* 子设备ID */
-                uint16_t command_num     /* 命令编号 */
-                uint16_t priority        /* 优先级 */
-                TLVs     params[1]       /* 参数,必须有一个参数区，其count可以为0 */
-            };
+    struct pando_command
+    {
+        uint16_t sub_device_id   /* 子设备ID */
+        uint16_t command_num     /* 命令编号 */
+        uint16_t priority        /* 优先级 */
+        TLVs     params[1]       /* 参数,必须有一个参数区，其count可以为0 */
+    };
 
-            struct pando_event
-            {
-                uint16_t sub_device_id   /* 子设备ID */
-                uint16_t event_num       /* 事件编号 */
-                uint16_t priority        /* 优先级 */
-                TLVs     params[1]       /* 参数,必须有一个参数区，其count可以为0 */
-            };
+    struct pando_event
+    {
+        uint16_t sub_device_id   /* 子设备ID */
+        uint16_t event_num       /* 事件编号 */
+        uint16_t priority        /* 优先级 */
+        TLVs     params[1]       /* 参数,必须有一个参数区，其count可以为0 */
+    };
 
-            struct pando_data
-            {
-                struct pando_property properties[1]; /* 属性数组,至少有一个属性 */
-            };
+    struct pando_data
+    {
+        struct pando_property properties[1]; /* 属性数组,至少有一个属性 */
+    };
     ```
 
     其中属性pando_property 的定义为:
     ```
-            struct pando_property
-            {
-                uint16_t sub_device_id   /* 子设备ID */
-                uint16_t property_num     /* 属性编号 */
-                TLVs     params[1]       /* 参数,必须有一个参数区，其count可以为0 */
-            };
+    struct pando_property
+    {
+        uint16_t sub_device_id   /* 子设备ID */
+        uint16_t property_num     /* 属性编号 */
+        TLVs     params[1]       /* 参数,必须有一个参数区，其count可以为0 */
+    };
     ```
     * TLVs与tlv的定义  
 tlv是type、length、value的缩写，对一个信息参数进行描述。TLVs是一个或多个tlv的集合，其成员count表示包含了多少个tlv。
@@ -154,7 +156,7 @@ tlv是type、length、value的缩写，对一个信息参数进行描述。TLVs�
         tlv      tlv_params[0]   /*tlv 信息区*/
     };
     ```
-    tlv, 只有当信息类型为bytes，uri等类型时，需要length字段，结构如下
+    tlv只有当信息类型为bytes，uri等类型时，需要length字段，结构如下
     ```
     struct tlv
     {
@@ -187,3 +189,6 @@ struct tlv
 #define	TLV_TYPE_URI    12
 #define	TLV_TYPE_BOOL   13
     ```
+
+## 五、数据包实例解析  
+本节以两个数据包为例，演示数据包各字段的含义，尤其是tlv与TLVs的概念。  
