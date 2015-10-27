@@ -5,13 +5,13 @@
 # 正文
 
 ## 〇、名词解释
-命令：控制指令，用于操作硬件层设备，比如控制开关打开或关闭
-事件：
-数据：
-子设备：sub device，通常指(但不仅限)硬件层的控制器，也可以指软件虚拟的硬件层设备。
-网关： gateway，通常指接入设备，用于接入internet。
-服务器： 特指云端服务器。
-载荷： Payload，指数据包中待传输的那部分真正有用的信息
+命令：控制指令，用于操作硬件层设备，比如控制开关打开或关闭  
+事件：  
+数据：  
+子设备：sub device，通常指(但不仅限)硬件层的控制器，也可以指软件虚拟的硬件层设备。  
+网关： gateway，通常指接入设备，用于接入internet。  
+服务器： 特指云端服务器。  
+载荷： Payload，指数据包中待传输的那部分真正有用的信息  
 
 ## 一、协议介绍
 协议包含"MQTT协议"和"二进制协议"，其中MQTT协议是现阶段最合适物联网的协议方案，它并不是不可替代的。
@@ -73,14 +73,14 @@ MQTT协议的细节请参照[MQTT官方协议](xxxx)，我们仅需要关注MQTT
 * 二进制协议各字段的详细说明  
 此处以C语言为例，详细说明各字段的意义。 
   1. 首先是服务器与接入设备间的header    
-    
+    ```    
         struct mqtt_bin_header
         {
             uint8 flags;         /* 标志位 */
             uint64_t timestamp;     /* 时间戳 */
             uint8_t  token[16];     /* token */
         };   
-
+    ```
     * token是通过算法计算出来的校验令牌，用于防范数据包伪造，长度为16字节
     * flag用于一些特殊的业务，如文件传输，p2p，以及一些未来可能需要扩展的业务。  
 现在用到的场景是文件传输，当flag为1时，表示这个command携带了文件所在的uri，终端要下载此文件，并传输给子设备。  
@@ -92,9 +92,8 @@ MQTT协议的细节请参照[MQTT官方协议](xxxx)，我们仅需要关注MQTT
   2. 接入设备与硬件层设备之间的header
       
     现在的子设备与终端之间没有一套类似MQTT这种保证通信可靠性的协议。  
-    因此在子设备通用框架设计完成前，仍然使用二进制的数据结构，但是tlv字段有所变化，主要是length字段变了。  
+    因此在子设备通用框架设计完成前，仍然使用Pando早期的二进制数据结构，其中flags等字段未与mqtt_bin_header的统一长度，预计下个版本会进行统一。 
     * 二进制数据结构头部  
-
     ```
         struct device_header
         {
@@ -110,10 +109,10 @@ MQTT协议的细节请参照[MQTT官方协议](xxxx)，我们仅需要关注MQTT
 一个终端会有多个子设备，且具有动态扩展更多子设备的能力。对于那些动态加入的子设备，是无法知道自身的id的。子设备也没有必要知道自身的id  
 终端知道子设备的变化，包括动态添加的子设备。因此，子设备id由终端来管控，当终端收到子设备上报的数据包后，终端会打上子设备id，再转换成mqtt数据包，发往服务器    
 
-  3. payload部分
+  3. payload部分  
 服务器、接入设备、硬件层设备，这三个层次间通信的payload没有区别，使用了统一的格式。  
 目的是为了减少接入设备的开销，因为接入设备作用是为了转发硬件层的数据，而不牵涉具体业务逻辑。
-        ```c
+    ```
             struct pando_command
             {
                 uint16_t sub_device_id   /* 子设备ID */
@@ -134,46 +133,46 @@ MQTT协议的细节请参照[MQTT官方协议](xxxx)，我们仅需要关注MQTT
             {
                 struct pando_property properties[1]; /* 属性数组,至少有一个属性 */
             };
-        ```
+    ```
 
-        其中属性pando_property 的定义为:
-```c
+    其中属性pando_property 的定义为:
+    ```
             struct pando_property
             {
                 uint16_t sub_device_id   /* 子设备ID */
                 uint16_t property_num     /* 属性编号 */
                 TLVs     params[1]       /* 参数,必须有一个参数区，其count可以为0 */
             };
-```
+    ```
     * TLVs与tlv的定义  
 tlv是type、length、value的缩写，对一个信息参数进行描述。TLVs是一个或多个tlv的集合，其成员count表示包含了多少个tlv。
     TLVs
-```
+    ```
     struct TLVs
     {
         uint16_t count;          /*表示紧接着有多少个tlv元素*/
         tlv      tlv_params[0]   /*tlv 信息区*/
     };
-```
+    ```
     tlv, 只有当信息类型为bytes，uri等类型时，需要length字段，结构如下
-```
+    ```
     struct tlv
     {
         uint16_t type
         uint16_t length
         uint8_t  value[length]
     };
-```
+    ```
     如果类型为int，double等固定长度的类型时，tlv结构就简化为  
-```
+    ```
 struct tlv
 {
     uint16_t type
     uint8_t  value[length]
 }
-```
+    ```
     类型及其枚举如下,终端与服务器要保持一致  
-```
+    ```
 #define	TLV_TYPE_FLOAT64 1 
 #define TLV_TYPE_FLOAT32 2 
 #define	TLV_TYPE_INT8    3
@@ -187,4 +186,4 @@ struct tlv
 #define	TLV_TYPE_BYTES  11
 #define	TLV_TYPE_URI    12
 #define	TLV_TYPE_BOOL   13
-```
+    ```
