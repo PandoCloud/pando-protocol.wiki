@@ -76,17 +76,18 @@ MQTT协议的细节请参照[MQTT官方协议](xxxx)，我们仅需要关注MQTT
 此处以C语言为例，详细说明各字段的意义  
   1. 首先是服务器与接入设备间的header    
     ```    
-        struct mqtt_bin_header
-        {
-            uint8 flags;         /* 标志位 */
-            uint64_t timestamp;     /* 时间戳 */
-            uint8_t  token[16];     /* token */
+        struct mqtt_bin_header  
+        {  
+            uint8 flags;         /* 标志位 */  
+            uint64_t timestamp;     /* 时间戳 */  
+            uint8_t  token[16];     /* token */  
         };   
     ```
     * token是通过算法计算出来的校验令牌，用于防范数据包伪造，长度为16字节  
     * flag用于一些特殊的业务，如文件传输，p2p，以及一些未来可能需要扩展的业务。  
 现在用到的场景是文件传输，当flag为1时，表示这个command携带了文件所在的uri，终端要下载此文件，并传输给子设备。  
 其余flag暂时保留  
+
         | **业务**   | **FLAG** |
         | ---- | ---- |
         | 文件传输 | 1 |
@@ -114,6 +115,7 @@ MQTT协议的细节请参照[MQTT官方协议](xxxx)，我们仅需要关注MQTT
   3. payload部分  
 服务器、接入设备、硬件层设备，这三个层次间通信的payload没有区别，使用了统一的格式。  
 目的是为了减少接入设备的开销，因为接入设备作用是为了转发硬件层的数据，而不牵涉具体业务逻辑。
+接入设备只需要重新组建header部分，就可将数据进行转发。  
     ```
     struct pando_command
     {
@@ -147,7 +149,8 @@ MQTT协议的细节请参照[MQTT官方协议](xxxx)，我们仅需要关注MQTT
     };
     ```
     * TLVs与tlv的定义  
-tlv是type、length、value的缩写，对一个信息参数进行描述。TLVs是一个或多个tlv的集合，其成员count表示包含了多少个tlv。
+tlv是type、length、value的缩写，对一个信息参数进行描述。  
+TLVs是一个或多个tlv的集合，其成员count表示包含了多少个tlv。
     TLVs
     ```
     struct TLVs
