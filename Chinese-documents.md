@@ -55,13 +55,21 @@ MQTT协议的细节请参照[MQTT官方协议](xxxx)，我们仅需要关注MQTT
 
 ### 1. 数据包图示  
 不论数据包在哪一层，承载信息的数据包均分为"包头(header)"和"载荷(Payload)"两部分。  
-*  接入设备-服务器之间的数据包，结构入下图所示  
-----------    待插图 ----------  
+*  接入设备-服务器之间的数据包，结构入下图所示   
 ![接入设备-服务器](https://github.com/PandoCloud/pando-protocol/blob/master/doc/server-access.jpg)
  
 * 终端-子设备之间的数据包，结构入下图所示  
---------    待插图  ----------   
+![](https://github.com/PandoCloud/pando-protocol/blob/master/doc/access-hardware.jpg)  
 
+* Payload  
+Command  
+![](https://github.com/PandoCloud/pando-protocol/blob/master/doc/command-payload.jpg)
+Event  
+![](https://github.com/PandoCloud/pando-protocol/blob/master/doc/event-payload.jpg)
+Data  
+![](https://github.com/PandoCloud/pando-protocol/blob/master/doc/data-payload.jpg)
+tlv of payload  
+![](https://github.com/PandoCloud/pando-protocol/blob/master/doc/tlv.jpg)
 
 ### 2. 数据结构
     
