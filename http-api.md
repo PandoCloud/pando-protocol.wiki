@@ -1,0 +1,1 @@
+https://dev.pandocloud.com/server-dev/pdsrv/wikis/device-api，待编辑
