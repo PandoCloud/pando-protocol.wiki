@@ -121,26 +121,23 @@ flag：用于未来协议扩展
 服务器会操作维护网关的一些状态，为了实现这个目的，定义了[平台通用的指令和事件](universal-event-and-command) 。  
 网关的程序需要实现一个虚拟的硬件子设备，来实现这些通用指令和事件。   
 
-## 五、 协议数据包结构
-本节应该介绍协议如何封装信息，同时介绍数据头部应该携带哪些信息，这些信息在不同协议中应该如何处理  
-这部分要把通信协议相关的内容切出去。  
-
+## 五、 C语言实现中数据包结构
+根据数据包内容，将关键信息定义为payload，辅助信息定义为header
 ### 1. 数据包图示  
-不论数据包在哪一层，承载信息的数据包均分为"包头(header)"和"载荷(Payload)"两部分。  
-*  接入设备-服务器之间的数据包，结构入下图所示   
+#### 服务器header   
 ![接入设备-服务器](https://github.com/PandoCloud/pando-protocol/blob/master/doc/server-access.jpg)
  
-* 终端-子设备之间的数据包，结构入下图所示  
+#### 硬件子设备header  
 ![](https://github.com/PandoCloud/pando-protocol/blob/master/doc/access-hardware.jpg)  
 
-* Payload  
-Command  
+#### Payload  
+* **指令**  
 ![](https://github.com/PandoCloud/pando-protocol/blob/master/doc/command-payload.jpg)
-Event  
+* **事件**  
 ![](https://github.com/PandoCloud/pando-protocol/blob/master/doc/event-payload.jpg)
-Data  
+* **数据**
 ![](https://github.com/PandoCloud/pando-protocol/blob/master/doc/data-payload.jpg)
-tlv of payload  
+* **参数**  
 ![](https://github.com/PandoCloud/pando-protocol/blob/master/doc/tlv.jpg)
 
 ### 2. 数据结构
