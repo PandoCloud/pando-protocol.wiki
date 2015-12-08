@@ -77,18 +77,26 @@ internet网络环境非常复杂，进行数据传输时，必须有多种机制
 
 ### 2. 数据包内容  
 * **关键信息**  
-子设备id  
-指令编号、事件编号，及其携带的参数  
-数据属性编号，及其携带的参数  
+sub device id: 子设备id。一个网关拥有多个子设备，id用于表示数据包归属于哪个子设备  
+command num,event num:指令编号、事件编号  
+property num: 数据的属性编号  
+tlv: type, length, value的缩写，type表示value的数据类型，length则表示vlaue(bytes, string这种无类型长度的数据)的具体长度。tlv保存了指令、事件、数据包属性的参数。    
 * **辅助信息**   
-timestamp  
-token
-payload type  
-payload length  
-magic  
-crc  
-frame sequence   
-flag  
+**网关**  
+device id:设备id，由服务器分配的唯一的id  
+timestamp：时间戳，由网关产生，指示数据包的生成时间  
+token：用于服务器和网关校验数据包的来源，保证安全性    
+payload type：表示数据包类型  
+payload length：表示数据包携带的关键信息的长度  
+
+
+**硬件子设备**  
+payload type：表示数据包类型  
+payload length：表示数据包携带的关键信息的长度  
+magic：魔数，位于包起始位置  
+crc：数据包校验和  
+frame sequence：数据包序号，用于重传   
+flag：用于未来协议扩展  
 
 
 ### 3. 数据包的转换  
