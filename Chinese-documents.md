@@ -76,20 +76,18 @@ internet网络环境非常复杂，进行数据传输时，必须有多种机制
 目前使用ssl连接、mqtt协议、token校验三种方式保证数据的可靠送达。  
 
 ### 2. 数据包内容  
-* **关键信息**  
+* **关键信息：传输过程中无需转换**  
 sub device id: 子设备id。一个网关拥有多个子设备，id用于表示数据包归属于哪个子设备  
 command num,event num:指令编号、事件编号  
 property num: 数据的属性编号  
 tlv: type, length, value的缩写，type表示value的数据类型，length则表示vlaue(bytes, string这种无类型长度的数据)的具体长度。tlv保存了指令、事件、数据包属性的参数。    
-* **辅助信息**   
+* **辅助信息：网关会根据场景进行转换**   
 **网关**  
 device id:设备id，由服务器分配的唯一的id  
 timestamp：时间戳，由网关产生，指示数据包的生成时间  
 token：用于服务器和网关校验数据包的来源，保证安全性    
 payload type：表示数据包类型  
 payload length：表示数据包携带的关键信息的长度  
-
-
 **硬件子设备**  
 payload type：表示数据包类型  
 payload length：表示数据包携带的关键信息的长度  
