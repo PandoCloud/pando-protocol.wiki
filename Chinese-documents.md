@@ -127,11 +127,11 @@ flag：用于未来协议扩展
 ### 1. 数据包图示  
 #### 服务器header   
 如上文所述，服务器header必须包括以下部分
-* device id:设备id，由服务器分配的唯一的id  
-* timestamp：时间戳，由网关产生，指示数据包的生成时间  
-* token：用于服务器和网关校验数据包的来源，保证安全性    
-* payload type：表示数据包类型  
-* payload length：表示数据包携带的关键信息的长度   
+device id:设备id，由服务器分配的唯一的id  
+timestamp：时间戳，由网关产生，指示数据包的生成时间  
+token：用于服务器和网关校验数据包的来源，保证安全性    
+payload type：表示数据包类型  
+payload length：表示数据包携带的关键信息的长度   
 而下图中缺少device id，payload type， payload length，原因如下  
 1. mqtt协议连接时需要一个client id作为连接标识符，此时使用了device id作为client id。一个device只会创建一条mqtt连接，因此通过这条连接发送的数据包就隐含着device id。这种方式最多可以减少8字节的数据包开销  
 2. mqtt协议头部中有topic字段，这个字段可用来标识payload type，现在使用c,d,e分别表示command, data, event  
